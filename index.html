@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GameHub – Play Cool Games</title>
+<style>
+  :root{
+    --bg:#0b1020;
+    --card:#121a30cc;
+    --muted:#9aa4c7;
+    --brand:#6c7cff;
+    --brand2:#35e0b0;
+    --glass:rgba(255,255,255,.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,"Noto Sans",sans-serif;
+    color:#e9ecff; background:radial-gradient(1400px 800px at 20% -10%,#152142 0%,transparent 60%),
+                    radial-gradient(900px 600px at 120% 10%,#0c2235 0%,transparent 60%), var(--bg);
+    min-height:100dvh;
+  }
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1100px;margin:0 auto;padding:20px}
+  /* NAV */
+  .nav{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,rgba(11,16,32,.9),rgba(11,16,32,.6));backdrop-filter:blur(10px);border-bottom:1px solid #1f2844}
+  .nav-inner{display:flex;align-items:center;justify-content:space-between;padding:12px 20px}
+  .logo{display:flex;gap:10px;align-items:center;font-weight:800;letter-spacing:.3px}
+  .logo .dot{width:10px;height:10px;border-radius:50%;background:conic-gradient(from 0deg,#6c7cff,#35e0b0)}
+  .nav-links a{padding:8px 12px;color:var(--muted)}
+  .nav-links a:hover{color:#fff}
+  /* HERO */
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center;padding:34px 20px}
+  .hero h1{font-size:clamp(28px,4vw,44px);margin:0 0 10px}
+  .hero p{color:var(--muted);margin:0 0 16px;line-height:1.6}
+  .actions{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{padding:10px 16px;border-radius:14px;border:1px solid #273058;background:linear-gradient(180deg,#1a2445,#131c35);color:#fff;box-shadow:inset 0 1px 0 0 #31407a40}
+  .btn:hover{border-color:#3a4780}
+  .btn.primary{background:linear-gradient(180deg,#6c7cff,#5063ff);border-color:#6c7cff;box-shadow:0 8px 24px -10px #6c7cff}
+  .tag{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #2a345e;border-radius:999px;background:linear-gradient(180deg,#182246,#121a30)}
+  .spark{width:10px;height:10px;border-radius:50%;background:radial-gradient(#35e0b0,transparent 60%)}
+  /* GRID */
+  .section-title{margin:28px 4px 12px;color:#cdd3ff}
+  .grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .card{
+    position:relative;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;
+    background:linear-gradient(180deg,#151c36,#0f172e);
+    border:1px solid #243059; box-shadow:0 10px 30px -20px #000;
+    overflow:hidden;
+  }
+  .card:before{
+    content:"";position:absolute;inset:-2px -2px auto auto;width:130px;height:130px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #6c7cff33, transparent 60%);
+    filter:blur(6px);pointer-events:none;
+  }
+  .card h3{margin:6px 0 0;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:14px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .chip{font-size:12px;padding:6px 10px;border-radius:999px;background:var(--glass);border:1px solid #28325c}
+  .card .play{margin-top:auto;align-self:flex-start}
+  /* MODAL */
+  .modal{position:fixed;inset:0;display:none;place-items:center;padding:20px;background:rgba(6,10,22,.6);backdrop-filter:blur(6px);z-index:50}
+  .modal.open{display:grid}
+  .dialog{width:min(920px,95vw);max-height:90dvh;background:linear-gradient(180deg,#101a33,#0c142a);border:1px solid #243059;border-radius:18px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+  .dialog header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #223057}
+  .dialog header h4{margin:0}
+  .dialog .content{padding:16px;overflow:auto}
+  .close{background:transparent;border:1px solid #2a345e;border-radius:10px;color:#cfd6ff;padding:6px 10px;cursor:pointer}
+  /* GAMES AREA */
+  .game-wrap{display:grid;grid-template-columns:1fr 280px;gap:16px}
+  @media (max-width:820px){.hero{grid-template-columns:1fr}.game-wrap{grid-template-columns:1fr}}
+  /* TicTacToe */
+  .board{display:grid;grid-template-columns:repeat(3,100px);gap:8px;justify-content:center}
+  .cell{
+    width:100px;height:100px;display:grid;place-items:center;font-size:42px;font-weight:800;
+    border-radius:14px;background:#0f1a34;border:1px solid #2a3b75;cursor:pointer;user-select:none;
+    transition:transform .05s;
+  }
+  .cell:active{transform:scale(.98)}
+  .panel{background:#0f1a2e;border:1px solid #263360;border-radius:14px;padding:12px}
+  .panel h5{margin:0 0 8px}
+  .stat{display:flex;justify-content:space-between;color:#c9d1ff;margin:6px 0}
+  .ctrls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .mini{padding:8px 12px;border-radius:10px;border:1px solid #2a345e;background:#162243;color:#fff}
+  .mini.primary{background:linear-gradient(180deg,#6c7cff,#4f63ff);border-color:#6c7cff}
+  /* Memory Match */
+  .memory{display:grid;grid-template-columns:repeat(4,90px);gap:10px;justify-content:center}
+  .card2{
+    width:90px;height:110px;border-radius:12px;display:grid;place-items:center;font-size:34px;
+    background:#101b33;border:1px solid #2b396e;cursor:pointer;transform-style:preserve-3d;transition:transform .3s;
+  }
+  .card2.flipped{background:#18254a}
+  .footer-note{margin:24px 4px;color:#96a1cb;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+  <!-- NAV -->
+  <nav class="nav">
+    <div class="nav-inner container">
+      <div class="logo"><span class="dot"></span> GameHub</div>
+      <div class="nav-links">
+        <a href="#games">Games</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero container">
+    <div>
+      <div class="tag"><span class="spark"></span> New: Memory Match v1.0</div>
+      <h1>खेलो और मज़े करो — सुंदर, तेज़ और फ्री गेम्स!</h1>
+      <p>GameHub पर आपको मिनी-गेम्स का कलेक्शन मिलता है। अभी Tic-Tac-Toe और Memory Match खेलें। बाकी गेम्स जल्द जोड़ें।</p>
+      <div class="actions">
+        <a href="#games" class="btn primary">Start Playing</a>
+        <a href="#about" class="btn">Learn More</a>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h5>आज के हाईलाइट्स</h5>
+        <div class="stat"><span>Players online</span><strong>127</strong></div>
+        <div class="stat"><span>Games available</span><strong>2</strong></div>
+        <div class="stat"><span>Avg. session</span><strong>6m 12s</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMES GRID -->
+  <section id="games" class="container">
+    <h3 class="section-title">🎮 Featured Games</h3>
+    <div class="grid">
+      <article class="card">
+        <h3>Tic-Tac-Toe</h3>
+        <p>क्लासिक 3×3 बोर्ड पर X बनाम O. पहला तीन इन-a-row जीते!</p>
+        <div class="chips">
+          <span class="chip">Casual</span><span class="chip">2-Player</span><span class="chip">Quick</span>
+        </div>
+        <button class="btn primary play" data-open="modal-ttt">Play</button>
+      </article>
+
+      <article class="card">
+        <h3>Memory Match</h3>
+        <p>एक जैसे इमोजी की जोड़ी ढूँढो। समय और चालें गिनी जाती हैं।</p>
+        <div class="chips">
+          <span class="chip">Puzzle</span><span class="chip">Focus</span>
+        </div>
+        <button class="btn primary play" data-open="modal-memory">Play</button>
+      </article>
+
+      <article class="card">
+        <h3>Snake (coming)</h3>
+        <p>क्लासिक स्नेक — अगली अपडेट में।</p>
+        <div class="chips"><span class="chip">Arcade</span></div>
+        <button class="btn play" disabled>Coming Soon</button>
+      </article>
+
+      <article class="card">
+        <h3>Flappy (coming)</h3>
+        <p>टैप करके बाधाएँ पार करो।</p>
+        <div class="chips"><span class="chip">Arcade</span></div>
+        <button class="btn play" disabled>Coming Soon</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="container">
+    <h3 class="section-title">ℹ️ About</h3>
+    <div class="card">
+      <p>यह साइट पूरी तरह फ्रंटएंड HTML-CSS-JS से बनी है। आप इसे ऑफलाइन भी चला सकते हैं। चाहें तो नए गेम्स इसी स्ट्रक्चर में जोड़ें।</p>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact" class="container">
+    <h3 class="section-title">📬 Contact</h3>
+    <div class="card">
+      <p>फीडबैक या गेम आइडिया भेजें: <a href="mailto:you@example.com">you@example.com</a></p>
+    </div>
+  </section>
+
+  <p class="footer-note">© 2025 GameHub. Built with ❤️ using vanilla HTML/CSS/JS.</p>
+
+  <!-- MODAL: TIC TAC TOE -->
+  <div class="modal" id="modal-ttt" aria-hidden="true">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <header>
+        <h4>Tic-Tac-Toe</h4>
+        <button class="close" data-close>Close</button>
+      </header>
+      <div class="content">
+        <div class="game-wrap">
+          <div>
+            <div id="board" class="board" aria-label="Tic Tac Toe Board"></div>
+          </div>
+          <div class="panel">
+            <h5>Status</h5>
+            <div class="stat"><span>Turn</span><strong id="turn">X</strong></div>
+            <div class="stat"><span>Winner</span><strong id="winner">—</strong></div>
+            <div class="stat"><span>X Wins</span><strong id="scoreX">0</strong></div>
+            <div class="stat"><span>O Wins</span><strong id="scoreO">0</strong></div>
+            <div class="ctrls">
+              <button class="mini primary" id="newRound">New Round</button>
+              <button class="mini" id="resetTtt">Reset Scores</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MEMORY MATCH -->
+  <div class="modal" id="modal-memory" aria-hidden="true">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <header>
+        <h4>Memory Match</h4>
+        <button class="close" data-close>Close</button>
+      </header>
+      <div class="content">
+        <div class="game-wrap">
+          <div>
+            <div id="memory" class="memory"></div>
+          </div>
+          <div class="panel">
+            <h5>Stats</h5>
+            <div class="stat"><span>Moves</span><strong id="moves">0</strong></div>
+            <div class="stat"><span>Matched</span><strong id="matched">0/8</strong></div>
+            <div class="ctrls">
+              <button class="mini primary" id="restartMem">Restart</button>
+            </div>
+            <p style="color:#9fb2ff;margin-top:10px">टाइल पर क्लिक करके पलटें और जोड़ी मिलाएँ।</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ---------- modal controls ---------- */
+document.querySelectorAll('[data-open]').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const id = btn.getAttribute('data-open');
+    document.getElementById(id).classList.add('open');
+  });
+});
+document.querySelectorAll('[data-close]').forEach(btn=>{
+  btn.addEventListener('click',()=>btn.closest('.modal').classList.remove('open'));
+});
+document.querySelectorAll('.modal').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+/* ---------- Tic Tac Toe ---------- */
+(function(){
+  const boardEl = document.getElementById('board');
+  const turnEl = document.getElementById('turn');
+  const winnerEl = document.getElementById('winner');
+  const scoreX = document.getElementById('scoreX');
+  const scoreO = document.getElementById('scoreO');
+  const newRoundBtn = document.getElementById('newRound');
+  const resetBtn = document.getElementById('resetTtt');
+
+  let board, turn, lock=false, sx=0, so=0;
+
+  function initRound(){
+    board = Array(9).fill('');
+    turn = 'X'; lock=false;
+    turnEl.textContent = turn;
+    winnerEl.textContent = '—';
+    render();
+  }
+  function render(){
+    boardEl.innerHTML='';
+    board.forEach((v,i)=>{
+      const c=document.createElement('button');
+      c.className='cell';
+      c.setAttribute('aria-label','cell '+(i+1));
+      c.textContent=v;
+      c.addEventListener('click',()=>play(i));
+      boardEl.appendChild(c);
+    });
+  }
+  function play(i){
+    if(lock || board[i]) return;
+    board[i]=turn;
+    render();
+    const w = checkWin();
+    if(w){
+      winnerEl.textContent = w;
+      lock=true;
+      if(w==='X'){sx++;scoreX.textContent=sx;}
+      if(w==='O'){so++;scoreO.textContent=so;}
+      return;
+    }
+    if(board.every(Boolean)){ winnerEl.textContent='Draw'; lock=true; return; }
+    turn = turn==='X'?'O':'X';
+    turnEl.textContent = turn;
+  }
+  function checkWin(){
+    const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    for(const [a,b,c] of L){
+      if(board[a] && board[a]===board[b] && board[a]===board[c]) return board[a];
+    }
+    return null;
+  }
+  newRoundBtn.addEventListener('click',initRound);
+  resetBtn.addEventListener('click',()=>{sx=so=0;scoreX.textContent='0';scoreO.textContent='0';initRound();});
+  initRound();
+})();
+
+/* ---------- Memory Match ---------- */
+(function(){
+  const wrap = document.getElementById('memory');
+  const movesEl = document.getElementById('moves');
+  const matchedEl = document.getElementById('matched');
+  const restartBtn = document.getElementById('restartMem');
+
+  const EMOJIS = ['🍎','🍌','🍇','🍓','🍉','🍑','🍍','🥝']; // 8 pairs
+  let deck=[], first=null, second=null, lock=false, moves=0, matched=0;
+
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
+
+  function init(){
+    deck = shuffle([...EMOJIS,...EMOJIS]).map((val,idx)=>({id:idx,val,open:false,done:false}));
+    first=second=null; lock=false; moves=0; matched=0;
+    movesEl.textContent='0'; matchedEl.textContent='0/8';
+    render();
+  }
+  function render(){
+    wrap.innerHTML='';
+    deck.forEach(card=>{
+      const el=document.createElement('button');
+      el.className='card2'+(card.open||card.done?' flipped':'');
+      el.textContent = (card.open||card.done)?card.val:'❔';
+      el.addEventListener('click',()=>clickCard(card.id));
+      wrap.appendChild(el);
+    });
+  }
+  function clickCard(id){
+    if(lock) return;
+    const card = deck.find(c=>c.id===id);
+    if(card.done || card.open) return;
+    card.open=true; render();
+    if(!first){ first=card; return; }
+    if(!second){ second=card; lock=true; moves++; movesEl.textContent=moves;
+      if(first.val===second.val){
+        first.done=second.done=true; matched++; matchedEl.textContent=`${matched}/8`;
+        first=second=null; lock=false;
+        if(matched===8){ setTimeout(()=>alert(`शाबाश! ${moves} चालों में पूरी की.`), 200);}
+      }else{
+        setTimeout(()=>{ first.open=second.open=false; first=second=null; lock=false; render(); }, 650);
+      }
+    }
+  }
+  restartBtn.addEventListener('click',init);
+  init();
+})();
+</script>
+</body>
+</html>
